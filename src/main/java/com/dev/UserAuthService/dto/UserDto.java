@@ -1,6 +1,7 @@
 package com.dev.UserAuthService.dto;
 
-import com.dev.UserAuthService.model.Role;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,7 +10,10 @@ import lombok.Setter;
 public class UserDto {
 
     private Long id;
+
+    @NotBlank
+    @Email
     private String email;
-    private Role role;
+    private String role;
 
 }

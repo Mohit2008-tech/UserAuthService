@@ -1,10 +1,8 @@
 package com.dev.UserAuthService.service;
 
-import com.dev.UserAuthService.dto.AuthRequest;
 import com.dev.UserAuthService.model.Role;
 import com.dev.UserAuthService.model.User;
 import com.dev.UserAuthService.repository.UserRepository;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

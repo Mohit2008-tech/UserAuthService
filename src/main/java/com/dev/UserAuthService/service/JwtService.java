@@ -1,6 +1,7 @@
 package com.dev.UserAuthService.service;
 
 import com.dev.UserAuthService.model.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,6 +20,15 @@ public class JwtService {
     public JwtService(@Value("${jwt.secret-key}") String secretKey, @Value("${jwt.expiration}") long expirySeconds) {
         this.key = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
         this.expirySeconds = expirySeconds;
+    }
+
+    public Claims parseToken(String token){
+
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     

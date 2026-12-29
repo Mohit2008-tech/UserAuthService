@@ -6,13 +6,14 @@ import com.dev.UserAuthService.dto.UserDto;
 import com.dev.UserAuthService.model.User;
 import com.dev.UserAuthService.service.AuthService;
 import com.dev.UserAuthService.service.JwtService;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import static jdk.javadoc.internal.doclets.formats.html.markup.HtmlStyles.header;
 
 @RequiredArgsConstructor
 @RestController
@@ -23,7 +24,7 @@ public class AuthController {
     private final JwtService jwtService;
 
     @PostMapping("/signup")
-    public ResponseEntity<UserDto> signUp(@RequestBody AuthRequest authRequest) {
+    public ResponseEntity<UserDto> signUp(@Valid @RequestBody AuthRequest authRequest) {
         // Implement the logic for user sign-up
         User user = authService.signUp(authRequest.getEmail(), authRequest.getPassword());
         if(user == null) {
@@ -33,7 +34,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody AuthRequest authRequest) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody AuthRequest authRequest) {
         // Implement the logic for user login
         String token = authService.login(authRequest.getEmail(), authRequest.getPassword());
         if(token == null) {
@@ -45,13 +46,18 @@ public class AuthController {
     }
 
     @GetMapping("/validate")
-    public ResponseEntity<String> validateToken(@RequestHeader("Authorization") String token) {
+    public ResponseEntity<UserDto> validateToken(@RequestHeader("Authorization") String token) {
         // Implement the logic to validate the token
         if(!token.startsWith("Bearer ")) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
         try{
             // Validate the token using JwtService
+            Claims claims = jwtService.parseToken(token.substring("Bearer ".length()));
+            UserDto userDto = new UserDto();
+            userDto.setEmail(claims.getSubject());
+            userDto.setRole(claims.get("role", String.class));
+            return ResponseEntity.ok(userDto);
         }
         catch (JwtException e){
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
@@ -62,7 +68,7 @@ public class AuthController {
         UserDto userDto = new UserDto();
         userDto.setId(user.getId());
         userDto.setEmail(user.getEmail());
-        userDto.setRole(user.getRole());
+        userDto.setRole(user.getRole().name());
         return userDto;
     }
 }
