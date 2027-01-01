@@ -48,6 +48,8 @@ public class AuthController {
     @GetMapping("/validate")
     public ResponseEntity<UserDto> validateToken(@RequestHeader("Authorization") String token) {
         // Implement the logic to validate the token
+
+        System.out.println("Token received for validation: " + token);
         if(!token.startsWith("Bearer ")) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
@@ -60,7 +62,7 @@ public class AuthController {
             return ResponseEntity.ok(userDto);
         }
         catch (JwtException e){
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
 
@@ -70,5 +72,10 @@ public class AuthController {
         userDto.setEmail(user.getEmail());
         userDto.setRole(user.getRole().name());
         return userDto;
+    }
+
+    @GetMapping("/health")
+    public ResponseEntity<String> healthCheck() {
+        return ResponseEntity.ok("UserAuthService is running.");
     }
 }

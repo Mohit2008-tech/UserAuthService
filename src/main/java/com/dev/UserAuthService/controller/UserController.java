@@ -31,4 +31,9 @@ public class UserController {
         userDto.setRole(userOptional.get().getRole().name());
         return ResponseEntity.ok(userDto);
     }
+
+    @GetMapping("/health")
+    public ResponseEntity<String> healthCheck() {
+        return ResponseEntity.ok("UserAuthService is running.");
+    }
 }
